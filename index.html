@@ -45,12 +45,13 @@
     .divider { border: none; border-top: 1px solid #eee; margin: 1.5rem 0; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .grid-cep { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
     .field:last-child { margin-bottom: 0; }
 
     label { font-size: 13px; color: #555; }
-    label span { color: #D85A30; }
+    .req { color: #D85A30; }
 
     input, select {
       width: 100%;
@@ -108,19 +109,20 @@
     .btn-enviar:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .obrigatorio { font-size: 12px; color: #aaa; text-align: center; margin-top: 10px; }
-    .obrigatorio span { color: #D85A30; }
+    .obrigatorio .req { color: #D85A30; }
 
     .success {
       display: none;
       margin-top: 1rem;
-      padding: 16px;
+      padding: 24px 20px;
       background: #e1f5ee;
       border: 1px solid #5dcaa5;
       border-radius: 12px;
       text-align: center;
     }
-    .success p { font-size: 15px; font-weight: 600; color: #085041; }
-    .success small { font-size: 13px; color: #0f6e56; }
+    .success .icon { font-size: 48px; margin-bottom: 12px; }
+    .success p { font-size: 18px; font-weight: 700; color: #085041; margin-bottom: 8px; }
+    .success small { font-size: 13px; color: #0f6e56; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -131,18 +133,18 @@
     <p>Inscrição para Aulas</p>
   </div>
 
-  <div class="card">
+  <div class="card" id="formulario">
 
     <p class="section-title">Dados pessoais</p>
 
     <div class="field">
-      <label>Nome completo <span>*</span></label>
+      <label>Nome completo <span class="req">*</span></label>
       <input type="text" id="nome" placeholder="Seu nome completo" />
     </div>
 
-    <div class="grid-2">
+    <div class="grid-3">
       <div class="field">
-        <label>Sexo <span>*</span></label>
+        <label>Sexo <span class="req">*</span></label>
         <select id="sexo">
           <option value="">Selecione</option>
           <option>Masculino</option>
@@ -151,18 +153,22 @@
         </select>
       </div>
       <div class="field">
-        <label>CPF <span>*</span></label>
+        <label>CPF <span class="req">*</span></label>
         <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" />
+      </div>
+      <div class="field">
+        <label>Data de nascimento <span class="req">*</span></label>
+        <input type="date" id="nascimento" />
       </div>
     </div>
 
     <div class="grid-2">
       <div class="field">
-        <label>Telefone <span>*</span></label>
+        <label>Telefone <span class="req">*</span></label>
         <input type="tel" id="telefone" placeholder="(21) 90000-0000" maxlength="15" />
       </div>
       <div class="field">
-        <label>E-mail <span>*</span></label>
+        <label>E-mail <span class="req">*</span></label>
         <input type="email" id="email" placeholder="seu@email.com" />
       </div>
     </div>
@@ -172,11 +178,11 @@
 
     <div class="grid-cep">
       <div class="field">
-        <label>CEP <span>*</span></label>
+        <label>CEP <span class="req">*</span></label>
         <input type="text" id="cep" placeholder="00000-000" maxlength="9" />
       </div>
       <div class="field">
-        <label>Endereço <span>*</span></label>
+        <label>Endereço <span class="req">*</span></label>
         <input type="text" id="endereco" placeholder="Rua, Avenida..." />
       </div>
     </div>
@@ -187,7 +193,7 @@
         <input type="text" id="complemento" placeholder="Apto, bloco..." />
       </div>
       <div class="field">
-        <label>Bairro <span>*</span></label>
+        <label>Bairro <span class="req">*</span></label>
         <input type="text" id="bairro" placeholder="Seu bairro" />
       </div>
     </div>
@@ -196,16 +202,16 @@
     <p class="section-title">Forma de pagamento</p>
 
     <div class="payment-grid">
-      <label class="payment-option" id="pix-label">
+      <label class="payment-option">
         <input type="radio" name="pagamento" value="PIX" onchange="selectPayment(this)"> PIX
       </label>
-      <label class="payment-option" id="credito-label">
+      <label class="payment-option">
         <input type="radio" name="pagamento" value="Cartão de crédito" onchange="selectPayment(this)"> Cartão de crédito
       </label>
-      <label class="payment-option" id="debito-label">
+      <label class="payment-option">
         <input type="radio" name="pagamento" value="Cartão de débito" onchange="selectPayment(this)"> Cartão de débito
       </label>
-      <label class="payment-option" id="dinheiro-label">
+      <label class="payment-option">
         <input type="radio" name="pagamento" value="Dinheiro" onchange="selectPayment(this)"> Dinheiro
       </label>
     </div>
@@ -214,19 +220,24 @@
 
     <button class="btn-enviar" id="btn-enviar" onclick="enviarFormulario()">Enviar inscrição</button>
 
-    <p class="obrigatorio"><span>*</span> Campos obrigatórios</p>
+    <p class="obrigatorio"><span class="req">*</span> Campos obrigatórios</p>
   </div>
 
   <div class="success" id="success-msg">
-    <p>✅ Inscrição enviada com sucesso!</p>
-    <small>Dados salvos na planilha e forma de pagamento enviada ao WhatsApp.</small>
+    <div class="icon">✅</div>
+    <p>Inscrição enviada com sucesso!</p>
+    <small>Seus dados foram salvos na planilha.<br>O WhatsApp foi aberto com a forma de pagamento.</small>
   </div>
 
 </div>
 
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
 <script>
   var SHEET_URL = "https://script.google.com/macros/s/AKfycbwGk6BaN8RsEH1XRXnxV-UC_Z3ZjpLeXLEF3Wju7E03PZ5jVbIGwknxcMN32SUdQMx6/exec";
   var WHATSAPP_NUM = "5521976237777";
+  var dadosEnvio = {};
+  var enviado = false;
 
   function selectPayment(el) {
     document.querySelectorAll(".payment-option").forEach(function(l) {
@@ -239,7 +250,26 @@
     var el = document.getElementById("erro-msg");
     el.innerText = msg;
     el.style.display = "block";
+    el.scrollIntoView({ behavior: "smooth" });
   }
+
+  function formatarData(val) {
+    if (!val) return "";
+    var p = val.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  document.getElementById("hidden_iframe").onload = function() {
+    if (!enviado) return;
+    document.getElementById("formulario").style.display = "none";
+    document.getElementById("success-msg").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    var msg = "🏖️ Nova inscrição - CT La Praia Sports\n\n" +
+              "👤 Nome: " + dadosEnvio.nome + "\n" +
+              "💳 Forma de pagamento: *" + dadosEnvio.pagamento + "*";
+    window.open("https://wa.me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
+  };
 
   function enviarFormulario() {
     document.getElementById("erro-msg").style.display = "none";
@@ -247,6 +277,7 @@
     var nome        = document.getElementById("nome").value.trim();
     var sexo        = document.getElementById("sexo").value;
     var cpf         = document.getElementById("cpf").value.trim();
+    var nascimento  = document.getElementById("nascimento").value;
     var telefone    = document.getElementById("telefone").value.trim();
     var email       = document.getElementById("email").value.trim();
     var cep         = document.getElementById("cep").value.trim();
@@ -256,36 +287,44 @@
     var pagamentoEl = document.querySelector("input[name='pagamento']:checked");
     var pagamento   = pagamentoEl ? pagamentoEl.value : "";
 
-    if (!nome || !sexo || !cpf || !telefone || !email || !cep || !endereco || !bairro || !pagamento) {
+    if (!nome || !sexo || !cpf || !nascimento || !telefone || !email || !cep || !endereco || !bairro || !pagamento) {
       mostrarErro("Por favor, preencha todos os campos obrigatórios.");
       return;
     }
+
+    dadosEnvio = {
+      nome: nome, sexo: sexo, cpf: cpf,
+      nascimento: formatarData(nascimento),
+      telefone: telefone, email: email,
+      cep: cep, endereco: endereco,
+      complemento: complemento, bairro: bairro,
+      pagamento: pagamento
+    };
 
     var btn = document.getElementById("btn-enviar");
     btn.innerText = "Enviando...";
     btn.disabled = true;
 
-    var dados = { nome:nome, sexo:sexo, cpf:cpf, telefone:telefone, email:email,
-                  cep:cep, endereco:endereco, complemento:complemento, bairro:bairro, pagamento:pagamento };
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = SHEET_URL;
+    form.target = "hidden_iframe";
+    form.style.display = "none";
 
-    fetch(SHEET_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(dados)
-    }).then(function() {
-      var msg = "🏖️ Nova inscrição - CT La Praia Sports\n\n" +
-                "👤 Nome: " + nome + "\n" +
-                "💳 Forma de pagamento: *" + pagamento + "*";
-      window.open("https://wa.me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
-      document.getElementById("success-msg").style.display = "block";
-      document.getElementById("success-msg").scrollIntoView({ behavior: "smooth" });
-      btn.innerText = "✅ Enviado!";
-    }).catch(function() {
-      mostrarErro("Erro ao enviar. Verifique sua conexão e tente novamente.");
-      btn.innerText = "Enviar inscrição";
-      btn.disabled = false;
+    Object.keys(dadosEnvio).forEach(function(k) {
+      var input = document.createElement("input");
+      input.type = "hidden";
+      input.name = k;
+      input.value = dadosEnvio[k];
+      form.appendChild(input);
     });
+
+    document.body.appendChild(form);
+    enviado = true;
+    form.submit();
+    setTimeout(function() {
+      if (document.body.contains(form)) document.body.removeChild(form);
+    }, 3000);
   }
 
   function mascara(id, fn) {
@@ -296,13 +335,17 @@
 
   mascara("cpf", function(v) {
     v = v.replace(/\D/g,"").slice(0,11);
-    return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+    return v.replace(/(\d{3})(\d)/,"$1.$2")
+            .replace(/(\d{3})(\d)/,"$1.$2")
+            .replace(/(\d{3})(\d{1,2})$/,"$1-$2");
   });
+
   mascara("telefone", function(v) {
     v = v.replace(/\D/g,"").slice(0,11);
     if(v.length<=10) return v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3");
     return v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3");
   });
+
   mascara("cep", function(v) {
     v = v.replace(/\D/g,"").slice(0,8);
     return v.replace(/(\d{5})(\d{0,3})/,"$1-$2");
