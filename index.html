@@ -45,10 +45,8 @@
     .divider { border: none; border-top: 1px solid #eee; margin: 1.5rem 0; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .grid-cep { display: grid; grid-template-columns: 140px 1fr; gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
-    .field:last-child { margin-bottom: 0; }
 
     label { font-size: 13px; color: #555; }
     .req { color: #D85A30; }
@@ -64,7 +62,18 @@
       background: #fff;
       color: #111;
     }
-    input:focus, select:focus { border-color: #F5C200; box-shadow: 0 0 0 3px rgba(245,194,0,0.15); }
+    input:focus, select:focus {
+      border-color: #F5C200;
+      box-shadow: 0 0 0 3px rgba(245,194,0,0.15);
+    }
+
+    /* Data de nascimento */
+    .data-nasc-wrapper {
+      display: grid;
+      grid-template-columns: 70px 1fr 90px;
+      gap: 8px;
+    }
+    .data-nasc-wrapper input { text-align: center; }
 
     .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .payment-option {
@@ -109,7 +118,6 @@
     .btn-enviar:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .obrigatorio { font-size: 12px; color: #aaa; text-align: center; margin-top: 10px; }
-    .obrigatorio .req { color: #D85A30; }
 
     .success {
       display: none;
@@ -142,7 +150,7 @@
       <input type="text" id="nome" placeholder="Seu nome completo" />
     </div>
 
-    <div class="grid-3">
+    <div class="grid-2">
       <div class="field">
         <label>Sexo <span class="req">*</span></label>
         <select id="sexo">
@@ -156,9 +164,29 @@
         <label>CPF <span class="req">*</span></label>
         <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" />
       </div>
-      <div class="field">
-        <label>Data de nascimento <span class="req">*</span></label>
-        <input type="date" id="nascimento" />
+    </div>
+
+    <!-- Data de Nascimento -->
+    <div class="field">
+      <label>Data de nascimento <span class="req">*</span></label>
+      <div class="data-nasc-wrapper">
+        <input type="text" id="nasc-dia" placeholder="Dia" maxlength="2" inputmode="numeric" />
+        <select id="nasc-mes">
+          <option value="">Mês</option>
+          <option value="01">Janeiro</option>
+          <option value="02">Fevereiro</option>
+          <option value="03">Março</option>
+          <option value="04">Abril</option>
+          <option value="05">Maio</option>
+          <option value="06">Junho</option>
+          <option value="07">Julho</option>
+          <option value="08">Agosto</option>
+          <option value="09">Setembro</option>
+          <option value="10">Outubro</option>
+          <option value="11">Novembro</option>
+          <option value="12">Dezembro</option>
+        </select>
+        <input type="text" id="nasc-ano" placeholder="Ano" maxlength="4" inputmode="numeric" />
       </div>
     </div>
 
@@ -253,12 +281,6 @@
     el.scrollIntoView({ behavior: "smooth" });
   }
 
-  function formatarData(val) {
-    if (!val) return "";
-    var p = val.split("-");
-    return p[2] + "/" + p[1] + "/" + p[0];
-  }
-
   document.getElementById("hidden_iframe").onload = function() {
     if (!enviado) return;
     document.getElementById("formulario").style.display = "none";
@@ -271,13 +293,28 @@
     window.open("https://wa.me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
   };
 
+  // Avança automaticamente do Dia para o Mês
+  document.getElementById("nasc-dia").addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, "");
+    if (this.value.length === 2) document.getElementById("nasc-mes").focus();
+  });
+  // Avança automaticamente do Mês para o Ano
+  document.getElementById("nasc-mes").addEventListener("change", function() {
+    if (this.value) document.getElementById("nasc-ano").focus();
+  });
+  document.getElementById("nasc-ano").addEventListener("input", function() {
+    this.value = this.value.replace(/\D/g, "");
+  });
+
   function enviarFormulario() {
     document.getElementById("erro-msg").style.display = "none";
 
     var nome        = document.getElementById("nome").value.trim();
     var sexo        = document.getElementById("sexo").value;
     var cpf         = document.getElementById("cpf").value.trim();
-    var nascimento  = document.getElementById("nascimento").value;
+    var dia         = document.getElementById("nasc-dia").value.trim();
+    var mes         = document.getElementById("nasc-mes").value;
+    var ano         = document.getElementById("nasc-ano").value.trim();
     var telefone    = document.getElementById("telefone").value.trim();
     var email       = document.getElementById("email").value.trim();
     var cep         = document.getElementById("cep").value.trim();
@@ -287,14 +324,20 @@
     var pagamentoEl = document.querySelector("input[name='pagamento']:checked");
     var pagamento   = pagamentoEl ? pagamentoEl.value : "";
 
-    if (!nome || !sexo || !cpf || !nascimento || !telefone || !email || !cep || !endereco || !bairro || !pagamento) {
-      mostrarErro("Por favor, preencha todos os campos obrigatórios.");
+    var nascimento = "";
+    if (dia && mes && ano) {
+      var diaF = dia.padStart(2,"0");
+      nascimento = diaF + "/" + mes + "/" + ano;
+    }
+
+    if (!nome || !sexo || !cpf || !nascimento || ano.length < 4 || !telefone || !email || !cep || !endereco || !bairro || !pagamento) {
+      mostrarErro("Por favor, preencha todos os campos obrigatórios corretamente.");
       return;
     }
 
     dadosEnvio = {
       nome: nome, sexo: sexo, cpf: cpf,
-      nascimento: formatarData(nascimento),
+      nascimento: nascimento,
       telefone: telefone, email: email,
       cep: cep, endereco: endereco,
       complemento: complemento, bairro: bairro,
