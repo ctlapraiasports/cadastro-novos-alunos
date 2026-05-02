@@ -67,7 +67,6 @@
       box-shadow: 0 0 0 3px rgba(245,194,0,0.15);
     }
 
-    /* Data de nascimento */
     .data-nasc-wrapper {
       display: grid;
       grid-template-columns: 70px 1fr 90px;
@@ -166,7 +165,6 @@
       </div>
     </div>
 
-    <!-- Data de Nascimento -->
     <div class="field">
       <label>Data de nascimento <span class="req">*</span></label>
       <div class="data-nasc-wrapper">
@@ -259,13 +257,9 @@
 
 </div>
 
-<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
-
 <script>
-  var SHEET_URL = "https://script.google.com/macros/s/AKfycbwGk6BaN8RsEH1XRXnxV-UC_Z3ZjpLeXLEF3Wju7E03PZ5jVbIGwknxcMN32SUdQMx6/exec";
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbx_ly510-vuTQ746e0f0WVSgrrdHz4oYy-9wZx8_fsvqxsEeKYp3rL0TYhH7kY12xN5/exec";
   var WHATSAPP_NUM = "5521976237777";
-  var dadosEnvio = {};
-  var enviado = false;
 
   function selectPayment(el) {
     document.querySelectorAll(".payment-option").forEach(function(l) {
@@ -281,24 +275,11 @@
     el.scrollIntoView({ behavior: "smooth" });
   }
 
-  document.getElementById("hidden_iframe").onload = function() {
-    if (!enviado) return;
-    document.getElementById("formulario").style.display = "none";
-    document.getElementById("success-msg").style.display = "block";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
-    var msg = "🏖️ Nova inscrição - CT La Praia Sports\n\n" +
-              "👤 Nome: " + dadosEnvio.nome + "\n" +
-              "💳 Forma de pagamento: *" + dadosEnvio.pagamento + "*";
-    window.open("https://wa.me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
-  };
-
-  // Avança automaticamente do Dia para o Mês
+  // Avança automaticamente dia → mês → ano
   document.getElementById("nasc-dia").addEventListener("input", function() {
     this.value = this.value.replace(/\D/g, "");
     if (this.value.length === 2) document.getElementById("nasc-mes").focus();
   });
-  // Avança automaticamente do Mês para o Ano
   document.getElementById("nasc-mes").addEventListener("change", function() {
     if (this.value) document.getElementById("nasc-ano").focus();
   });
@@ -326,8 +307,7 @@
 
     var nascimento = "";
     if (dia && mes && ano) {
-      var diaF = dia.padStart(2,"0");
-      nascimento = diaF + "/" + mes + "/" + ano;
+      nascimento = dia.padStart(2,"0") + "/" + mes + "/" + ano;
     }
 
     if (!nome || !sexo || !cpf || !nascimento || ano.length < 4 || !telefone || !email || !cep || !endereco || !bairro || !pagamento) {
@@ -335,39 +315,44 @@
       return;
     }
 
-    dadosEnvio = {
-      nome: nome, sexo: sexo, cpf: cpf,
-      nascimento: nascimento,
-      telefone: telefone, email: email,
-      cep: cep, endereco: endereco,
-      complemento: complemento, bairro: bairro,
-      pagamento: pagamento
-    };
-
     var btn = document.getElementById("btn-enviar");
     btn.innerText = "Enviando...";
     btn.disabled = true;
 
-    var form = document.createElement("form");
-    form.method = "POST";
-    form.action = SHEET_URL;
-    form.target = "hidden_iframe";
-    form.style.display = "none";
-
-    Object.keys(dadosEnvio).forEach(function(k) {
-      var input = document.createElement("input");
-      input.type = "hidden";
-      input.name = k;
-      input.value = dadosEnvio[k];
-      form.appendChild(input);
+    // Monta URL com parâmetros GET
+    var params = new URLSearchParams({
+      nome: nome,
+      sexo: sexo,
+      cpf: cpf,
+      nascimento: nascimento,
+      telefone: telefone,
+      email: email,
+      cep: cep,
+      endereco: endereco,
+      complemento: complemento,
+      bairro: bairro,
+      pagamento: pagamento
     });
 
-    document.body.appendChild(form);
-    enviado = true;
-    form.submit();
-    setTimeout(function() {
-      if (document.body.contains(form)) document.body.removeChild(form);
-    }, 3000);
+    var url = SHEET_URL + "?" + params.toString();
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(function() {
+        // no-cors sempre resolve — mostra sucesso e abre WhatsApp
+        document.getElementById("formulario").style.display = "none";
+        document.getElementById("success-msg").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        var msg = "🏖️ Nova inscrição - CT La Praia Sports\n\n" +
+                  "👤 Nome: " + nome + "\n" +
+                  "💳 Forma de pagamento: *" + pagamento + "*";
+        window.open("https://wa.me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
+      })
+      .catch(function() {
+        mostrarErro("Erro ao enviar. Verifique sua conexão e tente novamente.");
+        btn.innerText = "Enviar inscrição";
+        btn.disabled = false;
+      });
   }
 
   function mascara(id, fn) {
